@@ -1,0 +1,31 @@
+# Compiled class files
+*.class
+out/
+bin/
+build/
+target/
+
+# Package files
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# IntelliJ IDEA / Eclipse / VS Code
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.vscode/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+hs_err_pid*
