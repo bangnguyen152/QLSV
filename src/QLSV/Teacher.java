@@ -1,40 +1,38 @@
 package QLSV;
 
-import java.util.Scanner;
-
-public class Teacher extends Person{
-    public Scanner sc1 = new Scanner(System.in);
+public class Teacher extends Person {
     private String maGV;
-    private String Khoa;
-    public Teacher(){}
-    public Teacher(String maGV,String hoTen,String ngaySinh,String diaChi,String gioiTinh,String soDt,String Khoa){
+    private String khoa;
+
+    public Teacher() {
+    }
+
+    public Teacher(String maGV, String hoTen, String ngaySinh, String diaChi, String soDt, String gioiTinh, String khoa) {
         super(hoTen, ngaySinh, diaChi, soDt, gioiTinh);
-        this.maGV=maGV;
-        this.Khoa=Khoa;
-    }
-
-    public void setKhoa(String khoa) {
-        Khoa = khoa;
-    }
-
-    public String getKhoa() {
-        return Khoa;
-    }
-
-    public void setMaGV(String maGV) {
         this.maGV = maGV;
+        this.khoa = khoa;
     }
 
     public String getMaGV() {
         return maGV;
     }
 
+    public void setMaGV(String maGV) {
+        this.maGV = maGV;
+    }
+
+    public String getKhoa() {
+        return khoa;
+    }
+
+    public void setKhoa(String khoa) {
+        this.khoa = khoa;
+    }
+
     @Override
-    void nhapTT() {
-        System.out.print("Nhập mã GV: ");
-        this.maGV = sc1.nextLine();
-        System.out.print("Nhập Khoa: ");
-        this.Khoa = sc1.nextLine();
+    public void nhapTT() {
+        this.maGV = ConsoleUI.readNonEmpty("  Mã GV: ");
+        this.khoa = ConsoleUI.readNonEmpty("  Khoa: ");
         super.nhapTT();
     }
 }

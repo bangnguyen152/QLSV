@@ -1,252 +1,314 @@
 package QLSV;
-import java.util.Objects;
-import java.util.Scanner;
+
 import java.util.ArrayList;
+import java.util.List;
+
 public class Main {
-    public static ArrayList<Mark> Diem1 = new ArrayList<>();
-    public static ArrayList<DangKiMonHoc> DK1 = new ArrayList<>();
-    public static ArrayList<Teacher> GV1 = new ArrayList<>();
-    public static ArrayList<QuanLySV> SV1 = new ArrayList<>();
-    public static ArrayList<MonHoc> taoMon = new ArrayList<>();
-    public static Scanner sc = new Scanner(System.in);
-    public static Scanner sc1 = new Scanner(System.in);
-    public static QuanLySV quanLySV = new QuanLySV();
-    public static Teacher gv1 = new Teacher();
-    public static Mark diem1 = new Mark();
-    public static MonHoc m1 = new MonHoc();
+    private static final List<Mark> markList = new ArrayList<>();
+    private static final List<DangKiMonHoc> registrationList = new ArrayList<>();
+    private static final List<Teacher> teacherList = new ArrayList<>();
+    private static final List<MonHoc> courseList = new ArrayList<>();
+    private static final QuanLySV quanLySV = new QuanLySV();
+
     public static void main(String[] args) {
-        boolean con = true;
-        while (con) {
+        boolean running = true;
+        while (running) {
             showMenu();
-            System.out.print("Nhập lựa chọn: ");
-            int choice = sc.nextInt();
+            int choice = ConsoleUI.readInt("Chọn chức năng (0-13): ", 0, 13);
             switch (choice) {
-                case 1:
-                    AddNewStudentorTeacher();
-                    break;
-                case 2:
-                    EditProfile();
-                    break;
-                case 3:
-                    Delete();
-                    break;
-                case 4:
+                case 1 -> addNewStudentOrTeacher();
+                case 2 -> editProfile();
+                case 3 -> deleteStudent();
+                case 4 -> {
+                    ConsoleUI.printSection("Danh sách Sinh viên");
                     quanLySV.show();
-                    break;
-                case 5:
-                    ShowProfileTeacher();
-                    break;
-                case 6:
-                    InsertMark();
-                    break;
-                case 7:
-                    CheckbyIDStudent();
-                    break;
-                case 8:
-                    CheckbyIDSubject();
-                    break;
-                case 9:
-                    ListPassorFail();
-                    break;
-                case 10:
-                    CheckHocBong();
-                    break;
-                case 11:
-                    InsertSubject();
-                    break;
-                case 12:
-                    DangKiMonHoc();
-                    break;
-                case 13:
-                    inTTDangKi();
-                    break;
-                case 14:
-                    break;
-                default:
-                    con = false;
+                }
+                case 5 -> showProfileTeacher();
+                case 6 -> insertMark();
+                case 7 -> checkByIdStudent();
+                case 8 -> checkByIdSubject();
+                case 9 -> listPassOrFail();
+                case 10 -> checkHocBong();
+                case 11 -> insertSubject();
+                case 12 -> dangKiMonHoc();
+                case 13 -> inTTDangKi();
+                case 0 -> {
+                    running = false;
+                    ConsoleUI.printSuccess("Đã thoát chương trình QLSV. Hẹn gặp lại!");
+                }
+                default -> running = false;
+            }
+            if (running) {
+                ConsoleUI.pause();
             }
         }
     }
 
     public static void showMenu() {
-        System.out.println("\n-----------MENU------------");
-        System.out.println("1. Thêm sinh viên/giáo viên.");
-        System.out.println("2. Sửa thông tin theo mã SV.");
-        System.out.println("3. Xoá thông tin theo mã SV.");
-        System.out.println("4. Xem danh sách sinh viên.");
-        System.out.println("5. Xem danh sách giáo viên.");
-        System.out.println("6. Thêm điểm theo mã SV");
-        System.out.println("7. Xem điểm theo Mã SV");
-        System.out.println("8. Xem điểm theo mã MH");
-        System.out.println("9. Lọc trượt/qua");
-        System.out.println("10. Học bổng (GPA>7.5) ");
-        System.out.println("11. Tạo Môn Học");
-        System.out.println("12. Đăng Kí Học ");
-        System.out.println("13. Danh Sách Các Môn Đã ĐK theo mã SV) ");
-        System.out.println("Press 0 to exit!!");
-        System.out.println("---------------------------");
+        ConsoleUI.printHeader("HỆ THỐNG QUẢN LÝ SINH VIÊN (QLSV — JAVA OOP)");
+        System.out.println(ConsoleUI.BOLD + "  [Hồ sơ Sinh viên & Giảng viên]" + ConsoleUI.RESET);
+        System.out.println("   1. Thêm sinh viên / giảng viên");
+        System.out.println("   2. Sửa thông tin sinh viên theo mã SV");
+        System.out.println("   3. Xoá sinh viên theo mã SV");
+        System.out.println("   4. Xem danh sách sinh viên");
+        System.out.println("   5. Xem danh sách giảng viên");
+        System.out.println();
+        System.out.println(ConsoleUI.BOLD + "  [Điểm số & Học bổng]" + ConsoleUI.RESET);
+        System.out.println("   6. Nhập bảng điểm theo mã SV");
+        System.out.println("   7. Xem bảng điểm theo mã SV");
+        System.out.println("   8. Xem bảng điểm theo mã môn học");
+        System.out.println("   9. Lọc danh sách Qua môn / Thi lại");
+        System.out.println("  10. Danh sách học bổng (GPA > 7.5)");
+        System.out.println();
+        System.out.println(ConsoleUI.BOLD + "  [Môn học & Đăng ký tín chỉ]" + ConsoleUI.RESET);
+        System.out.println("  11. Tạo môn học mới");
+        System.out.println("  12. Đăng ký môn học");
+        System.out.println("  13. Tra cứu môn học đã đăng ký theo mã SV");
+        System.out.println();
+        System.out.println(ConsoleUI.DIM + "   0. Thoát chương trình" + ConsoleUI.RESET);
+        ConsoleUI.printDivider(64);
     }
-    public static void AddNewStudentorTeacher(){
-        System.out.println("1.Thêm SV");
-        System.out.println("2.Thêm GV");
-        System.out.print("Nhập lựa chọn: ");
-        int choice2 = sc.nextInt();
-        if (choice2 == 1) {
+
+    private static void addNewStudentOrTeacher() {
+        ConsoleUI.printSection("Thêm mới Hồ sơ");
+        System.out.println("  1. Thêm Sinh viên");
+        System.out.println("  2. Thêm Giảng viên");
+        int choice = ConsoleUI.readInt("  Chọn loại (1-2): ", 1, 2);
+        if (choice == 1) {
             quanLySV.add();
-            SV1.add(quanLySV);
         } else {
-            gv1.nhapTT();
-            GV1.add(gv1);
+            Teacher teacher = new Teacher();
+            teacher.nhapTT();
+            for (Teacher existing : teacherList) {
+                if (teacher.getMaGV().equalsIgnoreCase(existing.getMaGV())) {
+                    ConsoleUI.printWarning("Mã giảng viên '" + teacher.getMaGV() + "' đã tồn tại!");
+                    return;
+                }
+            }
+            teacherList.add(teacher);
+            ConsoleUI.printSuccess("Đã thêm giảng viên " + teacher.getHoTen() + " (" + teacher.getMaGV() + ").");
         }
     }
-    public static void EditProfile(){
+
+    private static void editProfile() {
+        ConsoleUI.printSection("Sửa thông tin Sinh viên");
         String maSV = quanLySV.nhapMaSV();
         quanLySV.edit(maSV);
     }
-    public static void Delete(){
+
+    private static void deleteStudent() {
+        ConsoleUI.printSection("Xoá Sinh viên");
         String maSV = quanLySV.nhapMaSV();
         quanLySV.delete(maSV);
     }
-    public static void ShowProfileTeacher(){
-        String header = String.format("%-12s%-12s%-15s%-15s%-15s%-15s%-15s", "Mã GV", "Họ Tên", "Giới tính", "Ngày sinh", "Địa chỉ","SĐT","Khoa");
-        System.out.println(header);
-        for (Teacher gv1:GV1){
-            String row = String.format("%-12s%-12s%-15S%-15s%-15s%-15s%-15s", gv1.getMaGV(), gv1.getHoTen(), gv1.getGioiTinh(), gv1.getNgaySinh(), gv1.getDiaChi(),gv1.getSoDt(),gv1.getKhoa());
-            System.out.println(row);
+
+    private static void showProfileTeacher() {
+        ConsoleUI.printSection("Danh sách Giảng viên");
+        if (teacherList.isEmpty()) {
+            ConsoleUI.printWarning("Danh sách giảng viên đang trống.");
+            return;
         }
-    }
-    public static void InsertMark(){
-        for (int i = 0; i < 1; i++) {
-            diem1.nhapTT();
-            Diem1.add(diem1);
+        ConsoleUI.printDivider(106);
+        System.out.printf("%-10s | %-20s | %-9s | %-12s | %-18s | %-12s | %-12s%n",
+                "Mã GV", "Họ Tên", "Giới Tính", "Ngày Sinh", "Địa Chỉ", "SĐT", "Khoa");
+        ConsoleUI.printDivider(106);
+        for (Teacher gv : teacherList) {
+            System.out.printf("%-10s | %-20s | %-9s | %-12s | %-18s | %-12s | %-12s%n",
+                    gv.getMaGV(), gv.getHoTen(), gv.getGioiTinh(), gv.getNgaySinh(),
+                    gv.getDiaChi(), gv.getSoDt(), gv.getKhoa());
         }
+        ConsoleUI.printDivider(106);
+        System.out.println("Tổng số: " + teacherList.size() + " giảng viên.");
     }
-    public static void InsertSubject(){
-        m1.nhapTTMon();
-        taoMon.add(m1);
+
+    private static void insertMark() {
+        ConsoleUI.printSection("Nhập bảng điểm");
+        Mark mark = new Mark();
+        mark.nhapTT();
+        markList.removeIf(existing -> mark.getMaSv().equalsIgnoreCase(existing.getMaSv()));
+        markList.add(mark);
+        ConsoleUI.printSuccess(String.format("Đã lưu bảng điểm cho SV %s (GPA: %.2f).", mark.getMaSv(), mark.GPA()));
     }
-    public static void DangKiMonHoc() {
-        boolean check = true;
-        while (check) {
-            System.out.print("Đăng kí học (Y/N): ");
-            String option = sc1.nextLine();
-            if (Objects.equals(option, "Y") || Objects.equals(option, "y")) {
-                DangKiMonHoc dk1 = new DangKiMonHoc();
-                dk1.DKi();
-                DK1.add(dk1);
+
+    private static void insertSubject() {
+        ConsoleUI.printSection("Tạo Môn học mới");
+        MonHoc monHoc = new MonHoc();
+        monHoc.nhapTTMon();
+        for (MonHoc existing : courseList) {
+            if (monHoc.getMaMH().equalsIgnoreCase(existing.getMaMH())) {
+                ConsoleUI.printWarning("Mã môn học '" + monHoc.getMaMH() + "' đã tồn tại!");
+                return;
+            }
+        }
+        courseList.add(monHoc);
+        ConsoleUI.printSuccess("Đã tạo môn học " + monHoc.getTenMh() + " (" + monHoc.getMaMH() + ").");
+    }
+
+    private static void dangKiMonHoc() {
+        ConsoleUI.printSection("Đăng ký Môn học");
+        while (true) {
+            String option = ConsoleUI.readLine("  Tiếp tục đăng ký học? (Y/N): ");
+            if (option.equalsIgnoreCase("Y")) {
+                DangKiMonHoc dk = new DangKiMonHoc();
+                dk.DKi();
+                registrationList.add(dk);
+                ConsoleUI.printSuccess("Đã đăng ký môn " + dk.getMaMH() + " cho SV " + dk.getMaSV() + ".");
             } else {
-                check = false;
+                break;
             }
         }
     }
 
-    public static void inTTDangKi() {
-        System.out.print("Nhập mã SV: ");
-        String masv1 = sc1.nextLine();
-        String header3 = String.format("%-12s%-12s%-15s", "TênMH", "Số TC", "Tên Giảng Viên");
-        System.out.println(header3);
-        for (DangKiMonHoc dk1 : DK1) {
-            if (masv1.equals(dk1.maSV)) {
-                String row = String.format("%-12s%-12s%-15s", show(dk1.maMH), show1(dk1.maMH), show2(dk1.maGV));
-                System.out.println(row);
+    private static void inTTDangKi() {
+        ConsoleUI.printSection("Danh sách Môn học đã đăng ký");
+        String maSV = ConsoleUI.readNonEmpty("  Nhập mã SV: ");
+        boolean found = false;
+        ConsoleUI.printDivider(64);
+        System.out.printf("%-12s | %-20s | %-8s | %-18s%n", "Mã MH", "Tên Môn Học", "Số TC", "Giảng Viên");
+        ConsoleUI.printDivider(64);
+        for (DangKiMonHoc dk : registrationList) {
+            if (maSV.equalsIgnoreCase(dk.getMaSV())) {
+                found = true;
+                System.out.printf("%-12s | %-20s | %-8d | %-18s%n",
+                        dk.getMaMH(),
+                        findCourseName(dk.getMaMH()),
+                        findCourseCredits(dk.getMaMH()),
+                        findTeacherName(dk.getMaGV()));
             }
         }
+        ConsoleUI.printDivider(64);
+        if (!found) {
+            ConsoleUI.printWarning("Sinh viên '" + maSV + "' chưa đăng ký môn học nào.");
+        }
     }
-    public static String show(String MaMH) {
-        for (MonHoc m1 : taoMon) {
-            if (MaMH.equals(m1.getMaMH())) {
-                return m1.tenMh;
+
+    private static String findCourseName(String maMH) {
+        for (MonHoc m : courseList) {
+            if (maMH.equalsIgnoreCase(m.getMaMH())) {
+                return m.getTenMh();
             }
         }
-        return null;
+        return "(Chưa có tên)";
     }
-    public static int show1(String MaMH) {
-        for (MonHoc m1 : taoMon) {
-            if (MaMH.equals(m1.getMaMH())) {
-                return m1.soTC;
+
+    private static int findCourseCredits(String maMH) {
+        for (MonHoc m : courseList) {
+            if (maMH.equalsIgnoreCase(m.getMaMH())) {
+                return m.getSoTC();
             }
         }
         return 0;
     }
-    public static String show2(String MaGV) {
-        for (Teacher gv1 : GV1) {
-            if ((MaGV.equals(gv1.getMaGV()))) {
-                return gv1.hoTen;
+
+    private static String findTeacherName(String maGV) {
+        for (Teacher gv : teacherList) {
+            if (maGV.equalsIgnoreCase(gv.getMaGV())) {
+                return gv.getHoTen();
             }
         }
-        return null;
+        return maGV;
     }
-    public static void CheckbyIDStudent() {
-        System.out.print("Nhập mã SV: ");
-        String MaSv = sc1.nextLine();
-        String header = String.format("%-12s%-12s%-15s%-15s%-10s", "Mã SV", "MaMH", "TênMH", "Điểm", "Tình Trạng");
-        System.out.println(header);
-        for (Mark diem1 : Diem1) {
-            if (MaSv.equals(diem1.getMaSv())) {
-                for (int i = 0; i < diem1.Mon.length; i++) {
-                    String row = String.format("%-12s%-12s%-15S%-15.2f%-10s", diem1.getMaSv(), diem1.Mon[i].maMH, diem1.Mon[i].tenMh, diem1.Mon[i].getDiem(), diem1.Mon[i].getTinhTrang());
-                    System.out.println(row);
+
+    private static void checkByIdStudent() {
+        ConsoleUI.printSection("Tra cứu bảng điểm theo Mã SV");
+        String maSV = ConsoleUI.readNonEmpty("  Nhập mã SV: ");
+        boolean found = false;
+        ConsoleUI.printDivider(74);
+        System.out.printf("%-10s | %-10s | %-20s | %-6s | %-6s | %-10s%n",
+                "Mã SV", "Mã MH", "Tên Môn Học", "Số TC", "Điểm", "Tình Trạng");
+        ConsoleUI.printDivider(74);
+        for (Mark mark : markList) {
+            if (maSV.equalsIgnoreCase(mark.getMaSv())) {
+                found = true;
+                for (Subject sub : mark.getMonList()) {
+                    System.out.printf("%-10s | %-10s | %-20s | %-6d | %-6.2f | %-10s%n",
+                            mark.getMaSv(), sub.getMaMH(), sub.getTenMh(),
+                            sub.getSoTC(), sub.getDiem(), sub.getTinhTrang());
                 }
+                ConsoleUI.printDivider(74);
+                System.out.printf("GPA tích luỹ của %s: %.2f%n", mark.getMaSv(), mark.GPA());
             }
+        }
+        if (!found) {
+            ConsoleUI.printWarning("Chưa có dữ liệu điểm cho sinh viên '" + maSV + "'.");
         }
     }
 
-    public static void CheckbyIDSubject() {
-        System.out.print("Nhập mã MH: ");
-        String MaMH = sc1.nextLine();
-        String header2 = String.format("%-12s%-12s%-15s%-15s%-10s", "Mã SV", "MaMH", "TênMH", "Điểm", "Tình Trạng");
-        System.out.println(header2);
-        for (Mark diem1 : Diem1) {
-            for (int i = 0; i < diem1.Mon.length; i++) {
-                if (MaMH.equals(diem1.Mon[i].maMH)) {
-                    String row = String.format("%-12s%-12s%-15S%-15f%-10s", diem1.getMaSv(), diem1.Mon[i].maMH, diem1.Mon[i].tenMh, diem1.Mon[i].getDiem(), diem1.Mon[i].getTinhTrang());
-                    System.out.println(row);
+    private static void checkByIdSubject() {
+        ConsoleUI.printSection("Tra cứu bảng điểm theo Mã Môn học");
+        String maMH = ConsoleUI.readNonEmpty("  Nhập mã MH: ");
+        boolean found = false;
+        ConsoleUI.printDivider(70);
+        System.out.printf("%-10s | %-10s | %-20s | %-8s | %-10s%n",
+                "Mã SV", "Mã MH", "Tên Môn Học", "Điểm", "Tình Trạng");
+        ConsoleUI.printDivider(70);
+        for (Mark mark : markList) {
+            for (Subject sub : mark.getMonList()) {
+                if (maMH.equalsIgnoreCase(sub.getMaMH())) {
+                    found = true;
+                    System.out.printf("%-10s | %-10s | %-20s | %-8.2f | %-10s%n",
+                            mark.getMaSv(), sub.getMaMH(), sub.getTenMh(),
+                            sub.getDiem(), sub.getTinhTrang());
                 }
             }
+        }
+        ConsoleUI.printDivider(70);
+        if (!found) {
+            ConsoleUI.printWarning("Không tìm thấy điểm cho môn học '" + maMH + "'.");
         }
     }
 
-    public static void ListPassorFail() {
-        System.out.print("Nhập mã MH: ");
-        String Ma = sc1.nextLine();
-        System.out.println("1.Trượt");
-        System.out.println("2.Qua");
-        System.out.print("Nhập lựa chọn: ");
-        int chon = sc.nextInt();
-        String header3 = String.format("%-12s%-12s%-15s%-15s", "Mã SV", "MaMH", "TênMH", "Điểm");
-        System.out.println(header3);
-        if (chon == 1) {
-            for (Mark diem1 : Diem1) {
-                for (int i = 0; i < diem1.Mon.length; i++) {
-                    if ("Thi Lại".equals(diem1.Mon[i].getTinhTrang()) && Ma.equals(diem1.Mon[i].getMaMH())) {
-                        String row = String.format("%-12s%-12s%-15S%-15f", diem1.getMaSv(), diem1.Mon[i].getMaMH(), diem1.Mon[i].getTenMh(), diem1.Mon[i].getDiem());
-                        System.out.println(row);
-                    }
-                }
-            }
-        } else {
-            for (Mark diem1 : Diem1) {
-                for (int i = 0; i < diem1.Mon.length; i++) {
-                    if ("Qua Môn".equals(diem1.Mon[i].getTinhTrang()) && Ma.equals(diem1.Mon[i].getMaMH())) {
-                        String row = String.format("%-12s%-12s%-15S%-15f", diem1.getMaSv(), diem1.Mon[i].getMaMH(), diem1.Mon[i].getTenMh(), diem1.Mon[i].getDiem());
-                        System.out.println(row);
-                    }
+    private static void listPassOrFail() {
+        ConsoleUI.printSection("Lọc danh sách Qua môn / Thi lại");
+        String maMH = ConsoleUI.readNonEmpty("  Nhập mã MH: ");
+        System.out.println("  1. Thi Lại (Điểm <= 4.0)");
+        System.out.println("  2. Qua Môn (Điểm > 4.0)");
+        int chon = ConsoleUI.readInt("  Chọn trạng thái (1-2): ", 1, 2);
+        String targetStatus = (chon == 1) ? "Thi Lại" : "Qua Môn";
+
+        boolean found = false;
+        ConsoleUI.printDivider(64);
+        System.out.printf("%-10s | %-10s | %-22s | %-8s%n", "Mã SV", "Mã MH", "Tên Môn Học", "Điểm");
+        ConsoleUI.printDivider(64);
+        for (Mark mark : markList) {
+            for (Subject sub : mark.getMonList()) {
+                if (targetStatus.equals(sub.getTinhTrang()) && maMH.equalsIgnoreCase(sub.getMaMH())) {
+                    found = true;
+                    System.out.printf("%-10s | %-10s | %-22s | %-8.2f%n",
+                            mark.getMaSv(), sub.getMaMH(), sub.getTenMh(), sub.getDiem());
                 }
             }
         }
+        ConsoleUI.printDivider(64);
+        if (!found) {
+            ConsoleUI.printWarning("Không có sinh viên nào thuộc trạng thái '" + targetStatus + "' ở môn " + maMH + ".");
+        }
     }
-    public static void CheckHocBong(){
-        for (Mark diem1 : Diem1) {
-            if (diem1.GPA() > 7.5) {
-                for (SinhVien sinhVien : quanLySV.getArrSinhVien()) {
-                    if (diem1.getMaSv().equals(sinhVien.getMaSV())) {
-                        quanLySV.show();
-                        System.out.println("GPA: " + diem1.GPA());
-                    }
+
+    private static void checkHocBong() {
+        ConsoleUI.printSection("Danh sách Sinh viên đạt Học bổng (GPA > 7.5)");
+        boolean found = false;
+        ConsoleUI.printDivider(76);
+        System.out.printf("%-10s | %-22s | %-10s | %-12s | %-8s%n",
+                "Mã SV", "Họ Tên", "Lớp", "SĐT", "GPA");
+        ConsoleUI.printDivider(76);
+        for (Mark mark : markList) {
+            float gpa = mark.GPA();
+            if (gpa > 7.5f) {
+                found = true;
+                SinhVien sv = quanLySV.findById(mark.getMaSv());
+                if (sv != null) {
+                    System.out.printf("%-10s | %-22s | %-10s | %-12s | %-8.2f%n",
+                            sv.getMaSV(), sv.getHoTen(), sv.getLop(), sv.getSoDt(), gpa);
+                } else {
+                    System.out.printf("%-10s | %-22s | %-10s | %-12s | %-8.2f%n",
+                            mark.getMaSv(), "(Chưa nhập hồ sơ)", "-", "-", gpa);
                 }
-            } else {
-                System.out.println("Null!!");
             }
+        }
+        ConsoleUI.printDivider(76);
+        if (!found) {
+            ConsoleUI.printWarning("Chưa có sinh viên nào đạt điều kiện học bổng (GPA > 7.5).");
         }
     }
 }

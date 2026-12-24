@@ -1,15 +1,13 @@
 package QLSV;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 
-public class SinhVien extends Person{
+public class SinhVien extends Person {
     private String maSV;
     private String lop;
-    public SinhVien() {
 
+    public SinhVien() {
     }
 
-    public SinhVien(String maSV, String hoTen, String lop, String ngaySinh, String diaChi,String soDt,String gioiTinh) {
+    public SinhVien(String maSV, String hoTen, String lop, String ngaySinh, String diaChi, String soDt, String gioiTinh) {
         super(hoTen, ngaySinh, diaChi, soDt, gioiTinh);
         this.maSV = maSV;
         this.lop = lop;
@@ -30,5 +28,4 @@ public class SinhVien extends Person{
     public void setLop(String lop) {
         this.lop = lop;
     }
-
 }

@@ -1,122 +1,92 @@
 package QLSV;
-import java.lang.reflect.Array;
+
 import java.util.ArrayList;
-import java.util.Scanner;
+import java.util.List;
 
 public class QuanLySV {
-    public static Scanner scanner = new Scanner(System.in);
-    private ArrayList<SinhVien> arrSinhVien = new ArrayList<>();
+    private final List<SinhVien> arrSinhVien = new ArrayList<>();
 
     public QuanLySV() {
+    }
 
+    public SinhVien findById(String maSV) {
+        if (maSV == null) {
+            return null;
+        }
+        for (SinhVien sv : arrSinhVien) {
+            if (maSV.equalsIgnoreCase(sv.getMaSV())) {
+                return sv;
+            }
+        }
+        return null;
     }
 
     public void add() {
-        String maSV = nhapMaSV();
-        String hoTen = nhapHoTen();
-        String lop = nhapLop();
-        String ngaySinh = nhapNgaySinh();
-        String diaChi = nhapDiaChi();
-        String soDt = nhapSoDt();
-        String gioiTinh = nhapGioiTinh();
-        SinhVien sinhVien = new SinhVien(maSV, hoTen, lop, ngaySinh, diaChi,soDt,gioiTinh);
-        try{
-            arrSinhVien.add(sinhVien);
+        String maSV = ConsoleUI.readNonEmpty("  Mã sinh viên: ");
+        if (findById(maSV) != null) {
+            ConsoleUI.printWarning("Mã sinh viên '" + maSV + "' đã tồn tại!");
+            return;
         }
-        catch (NullPointerException e)
-        {
-            System.out.println("Đang có 1 lỗi gì đấy");
-        }
+        String hoTen = ConsoleUI.readNonEmpty("  Họ tên: ");
+        String lop = ConsoleUI.readNonEmpty("  Lớp: ");
+        String ngaySinh = ConsoleUI.readNonEmpty("  Ngày sinh (dd/MM/yyyy): ");
+        String diaChi = ConsoleUI.readNonEmpty("  Địa chỉ: ");
+        String soDt = ConsoleUI.readNonEmpty("  Số ĐT: ");
+        String gioiTinh = ConsoleUI.readNonEmpty("  Giới tính: ");
 
+        arrSinhVien.add(new SinhVien(maSV, hoTen, lop, ngaySinh, diaChi, soDt, gioiTinh));
+        ConsoleUI.printSuccess("Đã thêm sinh viên " + hoTen + " (" + maSV + ").");
     }
 
     public void edit(String maSV) {
-        boolean tonTai = false;
-        for (int i = 0; i < arrSinhVien.size(); i++) {
-            if (arrSinhVien.get(i).getMaSV() == maSV) {
-                tonTai = true;
-                arrSinhVien.get(i).setHoTen(nhapHoTen());
-                arrSinhVien.get(i).setLop(nhapLop());
-                arrSinhVien.get(i).setNgaySinh(nhapNgaySinh());
-                arrSinhVien.get(i).setDiaChi(nhapDiaChi());
-                arrSinhVien.get(i).setGioiTinh(nhapGioiTinh());
-                arrSinhVien.get(i).setSoDt(nhapSoDt());
-                break;
-            }
-            if (!tonTai) {
-                System.out.println(maSV + " không tồn tại!");
-            }
-
+        SinhVien sv = findById(maSV);
+        if (sv == null) {
+            ConsoleUI.printWarning("Không tìm thấy sinh viên có mã '" + maSV + "'.");
+            return;
         }
+        System.out.println("  Cập nhật thông tin cho: " + sv.getHoTen() + " (" + sv.getMaSV() + ")");
+        sv.setHoTen(ConsoleUI.readNonEmpty("  Họ tên mới: "));
+        sv.setLop(ConsoleUI.readNonEmpty("  Lớp mới: "));
+        sv.setNgaySinh(ConsoleUI.readNonEmpty("  Ngày sinh mới (dd/MM/yyyy): "));
+        sv.setDiaChi(ConsoleUI.readNonEmpty("  Địa chỉ mới: "));
+        sv.setGioiTinh(ConsoleUI.readNonEmpty("  Giới tính mới: "));
+        sv.setSoDt(ConsoleUI.readNonEmpty("  Số ĐT mới: "));
+        ConsoleUI.printSuccess("Đã cập nhật hồ sơ sinh viên " + sv.getMaSV() + ".");
     }
 
     public void delete(String maSV) {
-        SinhVien sinhVien = null;
-        for (int i = 0; i < arrSinhVien.size(); i++) {
-            if (arrSinhVien.get(i).getMaSV() == maSV) {
-                sinhVien = arrSinhVien.get(i);
-                break;
-            }
+        SinhVien sv = findById(maSV);
+        if (sv == null) {
+            ConsoleUI.printWarning("Không tìm thấy sinh viên có mã '" + maSV + "'.");
+            return;
         }
-        if (sinhVien != null) {
-            arrSinhVien.remove(sinhVien);
-        } else System.out.println(maSV + " không tồn tại!");
+        arrSinhVien.remove(sv);
+        ConsoleUI.printSuccess("Đã xoá sinh viên " + sv.getHoTen() + " (" + sv.getMaSV() + ").");
     }
 
     public void show() {
-        for (SinhVien sinhVien : arrSinhVien) {
-            System.out.format("%5s | ", sinhVien.getMaSV());
-            System.out.format("%20s | ", sinhVien.getHoTen());
-            System.out.format("%5s | ", sinhVien.getNgaySinh());
-            System.out.format("%20s | ", sinhVien.getDiaChi());
-            System.out.format("%20s | ", sinhVien.getGioiTinh());
-            System.out.format("%20s | ", sinhVien.getSoDt());
-            System.out.println();
+        if (arrSinhVien.isEmpty()) {
+            ConsoleUI.printWarning("Danh sách sinh viên đang trống.");
+            return;
         }
+        ConsoleUI.printDivider(106);
+        System.out.printf("%-10s | %-20s | %-10s | %-12s | %-18s | %-9s | %-12s%n",
+                "Mã SV", "Họ Tên", "Lớp", "Ngày Sinh", "Địa Chỉ", "Giới Tính", "SĐT");
+        ConsoleUI.printDivider(106);
+        for (SinhVien sv : arrSinhVien) {
+            System.out.printf("%-10s | %-20s | %-10s | %-12s | %-18s | %-9s | %-12s%n",
+                    sv.getMaSV(), sv.getHoTen(), sv.getLop(), sv.getNgaySinh(),
+                    sv.getDiaChi(), sv.getGioiTinh(), sv.getSoDt());
+        }
+        ConsoleUI.printDivider(106);
+        System.out.println("Tổng số: " + arrSinhVien.size() + " sinh viên.");
+    }
 
-    }
-    public String nhapSoDt() {
-        System.out.print("Nhập số ĐT: ");
-        return scanner.nextLine();
-    }
-    public String nhapGioiTinh() {
-        System.out.print("Nhập giới tính: ");
-        return scanner.nextLine();
-    }
     public String nhapMaSV() {
-        System.out.print("Nhập mã sinh viên: ");
-        return scanner.nextLine();
+        return ConsoleUI.readNonEmpty("  Nhập mã sinh viên: ");
     }
 
-    public String nhapHoTen() {
-        System.out.print("Nhập họ tên: ");
-        return scanner.nextLine();
-    }
-
-    public String nhapLop() {
-        System.out.print("Nhập lớp: ");
-        return scanner.nextLine();
-    }
-
-    public String nhapDiaChi() {
-        System.out.print("Nhập địa chỉ: ");
-        return scanner.nextLine();
-    }
-
-    public String nhapNgaySinh() {
-        while (true) {
-                System.out.print("Nhập ngày sinh (dd/MM/yyyy): ");
-                return scanner.nextLine();
-        }
-
-    }
-
-    public void setArrSinhVien(ArrayList<SinhVien> arrSinhVien) {
-        this.arrSinhVien = arrSinhVien;
-    }
-
-    public ArrayList<SinhVien> getArrSinhVien() {
+    public List<SinhVien> getArrSinhVien() {
         return arrSinhVien;
     }
-
 }

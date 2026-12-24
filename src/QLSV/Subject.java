@@ -1,46 +1,44 @@
 package QLSV;
-import java.util.Scanner;
 
-public class Subject extends MonHoc{
-    public Scanner sc1 = new Scanner(System.in);
-    public Scanner sc2 = new Scanner(System.in);
-    String maMH;
-    String tenMh;
-    float Diem;
-    String tinhTrang;
-    int soTC;
-    public Subject(){}
-    public Subject(String maMH,String tenMh,int soTC,float Diem,String tinhTrang){
+public class Subject extends MonHoc {
+    private float diem;
+    private String tinhTrang;
+
+    public Subject() {
+    }
+
+    public Subject(String maMH, String tenMh, int soTC, float diem) {
         super(maMH, tenMh, soTC);
-        this.Diem=Diem;
-        this.tinhTrang=tinhTrang;
+        setDiem(diem);
     }
-    public void setDiem(float diem) {
-        Diem = diem;
-    }
-    public void setTinhTrang(String tinhTrang) {
+
+    public Subject(String maMH, String tenMh, int soTC, float diem, String tinhTrang) {
+        super(maMH, tenMh, soTC);
+        this.diem = diem;
         this.tinhTrang = tinhTrang;
     }
+
     public float getDiem() {
-        return Diem;
+        return diem;
     }
+
+    public void setDiem(float diem) {
+        this.diem = diem;
+        this.tinhTrang = (diem <= 4.0f) ? "Thi Lại" : "Qua Môn";
+    }
+
     public String getTinhTrang() {
         return tinhTrang;
     }
-    void nhapTT(){
-        System.out.print("Nhập mã MH: ");
-        this.maMH = sc2.nextLine();
-        System.out.print("Nhập tên MH: ");
-        this.tenMh= sc2.nextLine();
-        System.out.print("Nhập số TC: ");
-        this.soTC= sc1.nextInt();
-        System.out.print("Nhập Điểm: ");
-        this.Diem = sc1.nextFloat();
-        if (this.Diem<=4){
-            this.tinhTrang="Thi Lại";
-        }
-        else {
-            this.tinhTrang="Qua Môn";
-        }
+
+    public void setTinhTrang(String tinhTrang) {
+        this.tinhTrang = tinhTrang;
+    }
+
+    public void nhapTT() {
+        this.maMH = ConsoleUI.readNonEmpty("    Mã môn học: ");
+        this.tenMh = ConsoleUI.readNonEmpty("    Tên môn học: ");
+        this.soTC = ConsoleUI.readInt("    Số tín chỉ (1-15): ", 1, 15);
+        setDiem(ConsoleUI.readFloat("    Điểm (0.0 - 10.0): ", 0.0f, 10.0f));
     }
 }

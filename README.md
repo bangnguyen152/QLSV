@@ -18,7 +18,8 @@
 QLSV/
 └── src/
     └── QLSV/
-        ├── Main.java            # Điểm vào chương trình & menu điều khiển (13 chức năng)
+        ├── Main.java            # Điểm vào chương trình & menu phân nhóm (13 chức năng)
+        ├── ConsoleUI.java       # Giao diện CLI màu ANSI, bảng kẻ khung & bộ đọc input an toàn
         ├── Person.java          # Lớp cơ sở (Họ tên, ngày sinh, giới tính, địa chỉ, SĐT)
         ├── SinhVien.java        # Lớp Sinh viên (kế thừa Person, thêm mã SV & lớp)
         ├── Teacher.java         # Lớp Giảng viên (kế thừa Person, thêm mã GV & khoa)
@@ -31,7 +32,7 @@ QLSV/
 
 ## Yêu cầu & Cách chạy
 
-- **Yêu cầu:** JDK 11 trở lên (`javac` và `java` đã có trong `PATH`).
+- **Yêu cầu:** JDK 17 trở lên (`javac` và `java` đã có trong `PATH`).
 
 ```bash
 # 1. Clone repository
